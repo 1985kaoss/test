@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather MIDI Generator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <h1 class="app-title">Weather MIDI Generator <span>/ Generative Music from Weather</span></h1>
+    <div id="app-status">Initializing...</div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+
+    <!-- City Search -->
+    <section class="card search-section">
+      <div class="card-title">Location</div>
+      <div class="search-container">
+        <div class="search-input-wrapper">
+          <input type="text" id="city-search" placeholder="Search city... (e.g. Tokyo, London, New York)">
+        </div>
+        <div id="search-results"></div>
+      </div>
+    </section>
+
+    <!-- Weather Info -->
+    <section class="card weather-card">
+      <div class="card-title">Weather</div>
+      <div class="weather-main">
+        <div id="weather-icon" style="font-size:48px">--</div>
+        <div class="weather-main-info">
+          <div id="location-name">No location selected</div>
+          <div id="weather-desc">--</div>
+        </div>
+        <div id="weather-temp" style="font-size:36px;font-weight:300">--</div>
+      </div>
+      <div class="weather-details">
+        <div class="weather-detail">
+          <span class="weather-detail-label">Humidity</span>
+          <span class="weather-detail-value" id="weather-humidity">--</span>
+        </div>
+        <div class="weather-detail">
+          <span class="weather-detail-label">Wind</span>
+          <span class="weather-detail-value"><span id="weather-wind">--</span> <span id="weather-wind-dir"></span></span>
+        </div>
+        <div class="weather-detail">
+          <span class="weather-detail-label">Cloud Cover</span>
+          <span class="weather-detail-value" id="weather-clouds">--</span>
+        </div>
+        <div class="weather-detail">
+          <span class="weather-detail-label">Pressure</span>
+          <span class="weather-detail-value" id="weather-pressure">--</span>
+        </div>
+        <div class="weather-detail">
+          <span class="weather-detail-label">Precipitation</span>
+          <span class="weather-detail-value" id="weather-precip">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDI / Transport -->
+    <section class="card midi-card">
+      <div class="card-title">MIDI Output</div>
+      <div class="midi-device-row">
+        <select id="midi-device">
+          <option value="">-- Select Device --</option>
+        </select>
+      </div>
+      <div id="midi-status">Checking MIDI support...</div>
+
+      <div class="card-title" style="margin-top:8px">Transport</div>
+      <div class="transport-controls">
+        <button class="transport-btn" id="btn-play">&#9654; Play</button>
+        <button class="transport-btn active" id="btn-stop">&#9632; Stop</button>
+        <button class="transport-btn" id="btn-panic">PANIC</button>
+        <div id="transport-position">1.1</div>
+      </div>
+
+      <div class="card-title" style="margin-top:8px">Music State</div>
+      <div class="music-info">
+        <div class="music-param">
+          <span class="music-param-label">Key / Scale</span>
+          <span class="music-param-value" id="music-key">--</span>
+        </div>
+        <div class="music-param">
+          <span class="music-param-label">Tempo</span>
+          <span class="music-param-value" id="music-bpm">--</span>
+        </div>
+        <div class="music-param">
+          <span class="music-param-label">Intensity</span>
+          <span class="music-param-value" id="music-intensity">--</span>
+        </div>
+        <div class="music-param">
+          <span class="music-param-label">Density</span>
+          <span class="music-param-value" id="music-density">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layer Controls -->
+    <section class="card layers-card">
+      <div class="card-title">Layers</div>
+      <div class="layers-grid">
+        <div class="layer-control" data-layer="pad">
+          <div class="layer-indicator"></div>
+          <span class="layer-name">Pad</span>
+          <span class="layer-channel">CH 1</span>
+          <button class="layer-mute">ON</button>
+          <input type="range" class="layer-volume" min="0" max="100" value="80">
+          <span class="layer-vol-label">80</span>
+        </div>
+        <div class="layer-control" data-layer="bass">
+          <div class="layer-indicator"></div>
+          <span class="layer-name">Bass</span>
+          <span class="layer-channel">CH 2</span>
+          <button class="layer-mute">ON</button>
+          <input type="range" class="layer-volume" min="0" max="100" value="75">
+          <span class="layer-vol-label">75</span>
+        </div>
+        <div class="layer-control" data-layer="melody">
+          <div class="layer-indicator"></div>
+          <span class="layer-name">Melody</span>
+          <span class="layer-channel">CH 3</span>
+          <button class="layer-mute">ON</button>
+          <input type="range" class="layer-volume" min="0" max="100" value="85">
+          <span class="layer-vol-label">85</span>
+        </div>
+        <div class="layer-control" data-layer="arp">
+          <div class="layer-indicator"></div>
+          <span class="layer-name">Arpeggio</span>
+          <span class="layer-channel">CH 4</span>
+          <button class="layer-mute">ON</button>
+          <input type="range" class="layer-volume" min="0" max="100" value="65">
+          <span class="layer-vol-label">65</span>
+        </div>
+        <div class="layer-control" data-layer="texture">
+          <div class="layer-indicator"></div>
+          <span class="layer-name">Texture</span>
+          <span class="layer-channel">CH 5</span>
+          <button class="layer-mute">ON</button>
+          <input type="range" class="layer-volume" min="0" max="100" value="50">
+          <span class="layer-vol-label">50</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Piano Roll Visualization -->
+    <section class="card piano-roll-card">
+      <div class="card-title">Piano Roll</div>
+      <div class="piano-roll-container">
+        <canvas id="piano-roll"></canvas>
+      </div>
+    </section>
+
+    <!-- Setup Instructions -->
+    <section class="card setup-card">
+      <div class="card-title">Setup Guide (macOS + Ableton)</div>
+      <div class="setup-steps">
+        <div class="setup-step">
+          <span class="step-number">1</span>
+          <span class="step-text">
+            Open <strong>Audio MIDI Setup</strong> (in /Applications/Utilities/).
+            Go to <strong>Window &gt; Show MIDI Studio</strong>.
+            Double-click <strong>IAC Driver</strong> and check <strong>"Device is online"</strong>.
+          </span>
+        </div>
+        <div class="setup-step">
+          <span class="step-number">2</span>
+          <span class="step-text">
+            Start this app from a local server. Open Terminal and run:<br>
+            <code>cd /path/to/this/folder && python3 -m http.server 8080</code><br>
+            Then open <strong>Chrome</strong> at <code>http://localhost:8080</code>
+          </span>
+        </div>
+        <div class="setup-step">
+          <span class="step-number">3</span>
+          <span class="step-text">
+            In this app, select <strong>IAC Driver Bus 1</strong> as the MIDI device.
+          </span>
+        </div>
+        <div class="setup-step">
+          <span class="step-number">4</span>
+          <span class="step-text">
+            In <strong>Ableton Live</strong>, go to Preferences &gt; Link/Tempo/MIDI.
+            Enable <strong>IAC Driver (Track)</strong> as a MIDI input.
+            Create MIDI tracks with input set to <strong>IAC Driver Bus 1</strong>.
+            Set each track's channel to match: <strong>Ch 1</strong> (Pad), <strong>Ch 2</strong> (Bass),
+            <strong>Ch 3</strong> (Melody), <strong>Ch 4</strong> (Arp), <strong>Ch 5</strong> (Texture).
+          </span>
+        </div>
+        <div class="setup-step">
+          <span class="step-number">5</span>
+          <span class="step-text">
+            Search for a city, then press <strong>Play</strong>. MIDI notes will be generated based on
+            the current weather. Weather data refreshes automatically every 5 minutes.
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
